@@ -297,7 +297,7 @@ local function runKlickfieber()
 	setPhase("Klickfieber", "active", cfg.Duration)
 	task.wait(cfg.Duration)
 	Clicker.Fever = nil
-	Bases.Announce("🔥 Das Klick-Fieber ist vorbei.", COLORS.Klickfieber)
+	Bases.Announce("🔥 Das Klick-Fieber ist vorbei.", COLORS.Klickfieber, true)
 	-- Bilanz: nur das Geld aus den Klicks
 	for player, clicks in fever.Clicks do
 		Bases.BigText(player, `🔥 Fieber vorbei: {clicks} Klicks, +{Config.FormatNumber(math.floor(fever.Money[player] or 0))} $!`,
@@ -663,7 +663,7 @@ local function runDiebesnacht()
 	endNight()
 	local stats = nightStats or {}
 	nightStats = nil
-	Bases.Announce("☀️ Die Nacht ist vorbei.", COLORS.Diebesnacht)
+	Bases.Announce("☀️ Die Nacht ist vorbei.", COLORS.Diebesnacht, true)
 	for player, info in stats do
 		Bases.BigText(player, `🌙 Nacht vorbei: {info.Hits} Schatten verjagt, +{Config.FormatNumber(info.Money)} $!`,
 			COLORS.Diebesnacht, "EventEnd")
@@ -736,7 +736,7 @@ function Events.Start(parentFolder: Instance, remoteFolder: Instance)
 						setTarget(nil)
 					end
 					if not (item.Opts and item.Opts.Silent) then
-						Bases.Announce("Die Meteor-Kreatur hat sich in Luft aufgelöst.", COLORS.Meteor)
+						Bases.Announce("Die Meteor-Kreatur hat sich in Luft aufgelöst.", COLORS.Meteor, true)
 					end
 				end
 			end

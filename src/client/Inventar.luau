@@ -157,6 +157,7 @@ return function(ctx, Stil)
 	local shownSignature = "" -- was gerade als Kacheln dasteht (damit nicht unnötig neu gebaut wird)
 	local selectedKey: string? = nil -- "S3" = aktive auf Platz 3, "B" .. Eintrag = im Inventar
 	local selectedLike: string? = nil -- Art und Mutation der zuletzt gewählten (falls ihr Eintrag sich ändert)
+	local selectedEntry: string? = nil -- genauer Eintrag der zuletzt gewählten (mit Sternen)
 	local tiles = {} -- [key] = { Stroke, Color }
 	local detailShown = "" -- welche Kreatur das große Bild gerade zeigt
 	local confirm = nil -- { Button, Until }: "Sicher?" beim Verkaufen
@@ -238,6 +239,7 @@ return function(ctx, Stil)
 		local item = findItem(key)
 		if item then
 			selectedLike = likeOf(item.Entry)
+			selectedEntry = item.Entry
 		end
 		for tileKey, tile in tiles do
 			local on = tileKey == key
@@ -554,14 +556,16 @@ return function(ctx, Stil)
 			end
 		end
 
-		-- Auswahl behalten. Gibt es sie nicht mehr (verbessert, aufgestellt, verkauft), die
-		-- nächste von derselben Art nehmen, sonst die erste.
+		-- Auswahl behalten. Gibt es sie nicht mehr (verbessert, aufgestellt, eingepackt, verkauft),
+		-- zuerst genau dieselbe Kreatur suchen, dann eine von derselben Art, sonst die erste.
 		if not findItem(selectedKey) then
 			local pick = nil
 			for _, item in bag.Items do
-				if likeOf(item.Entry) == selectedLike then
+				if item.Entry == selectedEntry then
 					pick = item
 					break
+				elseif not pick and likeOf(item.Entry) == selectedLike then
+					pick = item
 				end
 			end
 			pick = pick or active[1] or shown[1] or bag.Items[1]

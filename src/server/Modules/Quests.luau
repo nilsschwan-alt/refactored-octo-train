@@ -100,8 +100,9 @@ function Quests.Send(state)
 	end)
 end
 
--- Fehlende Aufgaben auffüllen (keine doppelte Sorte)
-function Quests.Fill(state)
+-- Fehlende Aufgaben auffüllen (keine doppelte Sorte). skip = Sorten, die gerade fertig
+-- wurden: Die kommen nicht sofort wieder, sonst wäre die neue Aufgabe gleich mit erledigt.
+function Quests.Fill(state, skip: { [string]: boolean }?)
 	local quests = state.Data.Quests
 	-- Aufgaben, die gerade nicht gehen (kein Mitspieler da) und noch nicht angefangen sind, tauschen
 	for i = #quests, 1, -1 do
@@ -110,7 +111,7 @@ function Quests.Fill(state)
 		end
 	end
 	while #quests < Q.Active do
-		local avoid = {}
+		local avoid = if skip then table.clone(skip) else {}
 		for _, quest in quests do
 			avoid[quest.Kind] = true
 		end
@@ -163,7 +164,7 @@ function Quests.Add(state, kind: string, amount: number)
 		end
 	end
 	if #finished > 0 then
-		Quests.Fill(state)
+		Quests.Fill(state, { [kind] = true })
 	else
 		Quests.Send(state)
 	end

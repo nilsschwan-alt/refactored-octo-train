@@ -44,7 +44,7 @@ function Achievements.Add(state, kind: string, amount: number)
 			data.Achieved[achievement.Id] = tier
 			data.Tokens += gained
 			Bases.RefreshStats(state)
-			local text = achievement.Text:gsub("{n}", Config.FormatNumber(achievement.Goals[tier]))
+			local text = Config.AchievementText(achievement, achievement.Goals[tier])
 			Bases.BigText(player, `🏆 ERFOLG! +{gained} 💠`, GOLD, "Achievement", true)
 			Bases.Notify(player, `🏆 {achievement.Icon} {text}: +{gained} Token für den Skill-Baum!`, GOLD)
 			Achievements.Send(state)
