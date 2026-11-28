@@ -743,9 +743,11 @@ end
 do
 	local queue = {} -- { { Text, Farbe, Ton, Blitz }, ... }
 	local running = false
+	local lastShown = 0 -- wann der letzte große Text kam
 	Remotes.BigText.OnClientEvent:Connect(function(text: string, color: Color3, sound: string?, doFlash: boolean?)
 		if sound == "Stolen" or sound == "Hit" then
 			-- Alarm: sofort, ohne Warten
+			lastShown = os.clock()
 			showBigText(text, color, sound, doFlash)
 			return
 		end
@@ -753,6 +755,9 @@ do
 			-- im offenen Skill-Baum feiert die Karte selbst, hier reicht der Ton
 			playSound(sound)
 			return
+		end
+		if #queue >= 6 then
+			table.remove(queue, 1) -- nicht endlos alte Texte nachreichen
 		end
 		table.insert(queue, { text, color, sound, doFlash })
 		if running then
@@ -763,19 +768,29 @@ do
 			local item = table.remove(queue, 1)
 			if item[3] == "Quest" or item[3] == "Achievement" then
 				-- Belohnungen platzen nicht in eine Kisten-Öffnung: warten, bis die Show vorbei
-				-- ist (während der Show ist die normale Oberfläche ausgeblendet)
+				-- ist (während der Show ist die normale Oberfläche ausgeblendet). Höchstens
+				-- 30 Sekunden, und nach "Nochmal" auch die nächste Show abwarten.
 				task.wait(0.5)
-				if not gui.Enabled then
-					while not gui.Enabled do
-						task.wait(0.2)
+				local waited = 0
+				while not gui.Enabled and waited < 30 do
+					task.wait(0.2)
+					waited += 0.2
+					if gui.Enabled then
+						task.wait(0.8)
+						waited += 0.8
 					end
-					task.wait(0.8)
 				end
 			end
-			showBigText(item[1], item[2], item[3], item[4])
-			if #queue > 0 then
-				task.wait(1.5)
+			-- immer genug Abstand zum vorigen Text
+			local gap = lastShown + 1.5 - os.clock()
+			if gap > 0 then
+				task.wait(gap)
 			end
+			local ok, err = pcall(showBigText, item[1], item[2], item[3], item[4])
+			if not ok then
+				warn(`[BigText] {err}`)
+			end
+			lastShown = os.clock()
 		end
 		running = false
 	end)
