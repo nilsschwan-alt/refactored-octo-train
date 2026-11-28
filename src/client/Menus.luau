@@ -253,13 +253,13 @@ return function(ctx)
 			end
 			local goal = achievement.Goals[tier + 1]
 			if goal then
-				card.Title.Text = string.gsub(achievement.Text, "{n}", Config.FormatNumber(goal))
+				card.Title.Text = Config.AchievementText(achievement, goal)
 				card.Bar.Set(value / goal, `{Config.FormatNumber(math.floor(math.min(value, goal)))} / {Config.FormatNumber(goal)}`, Stil.Gold)
 				card.Reward.Text = `Belohnung: +{achievement.Tokens[tier + 1] or 1} 💠`
 				card.Reward.TextColor3 = Stil.Token
 				card.Line.Color = Stil.CardLine
 			else
-				card.Title.Text = string.gsub(achievement.Text, "{n}", Config.FormatNumber(achievement.Goals[tier]))
+				card.Title.Text = Config.AchievementText(achievement, achievement.Goals[tier])
 				card.Bar.Set(1, "Geschafft!", Stil.Green)
 				card.Reward.Text = "★ ALLES GEHOLT"
 				card.Reward.TextColor3 = Stil.Gold
@@ -399,7 +399,7 @@ return function(ctx)
 		if holder and holder:IsA("GuiObject") then
 			local float = label({
 				Size = UDim2.fromOffset(110, 34),
-				Position = UDim2.new(1, 4, 0, 14),
+				Position = UDim2.new(0, 146, 0, 14), -- rechts neben der Leiste (zwei Spalten breit)
 				Font = Enum.Font.FredokaOne,
 				TextColor3 = Stil.Token,
 				TextXAlignment = Enum.TextXAlignment.Left,
@@ -408,7 +408,7 @@ return function(ctx)
 				Text = `+{gained} 💠`,
 				Parent = holder,
 			})
-			tween(float, 1.3, { Position = UDim2.new(1, 4, 0, -36), TextTransparency = 1, TextStrokeTransparency = 1 })
+			tween(float, 1.3, { Position = UDim2.new(0, 146, 0, -36), TextTransparency = 1, TextStrokeTransparency = 1 })
 			task.delay(1.4, function()
 				float:Destroy()
 			end)
@@ -442,7 +442,7 @@ return function(ctx)
 		else
 			-- gleich dorthin, wo es etwas zu lernen gibt
 			local target = learnableBranch()
-			if target and currentTab ~= "Erfolge" then
+			if target then
 				local here = false
 				local lv, tokens = levels(), player:GetAttribute("Tokens") or 0
 				for _, skill in Config.SkillsByBranch[currentTab] or {} do

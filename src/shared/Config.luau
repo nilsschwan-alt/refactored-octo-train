@@ -4,7 +4,7 @@
 local Config = {}
 
 Config.GameName = "Kreaturen-Klau"
-Config.Version = "0.17.0"
+Config.Version = "0.17.1"
 
 -- Geld & Speichern ---------------------------------------------------------
 Config.StartMoney = 300 -- reicht für die erste Holz-Kiste
@@ -606,30 +606,39 @@ Config.Quests = {
 	MinReward = 300,
 	Types = {
 		-- Players = so viele Spieler müssen auf dem Server sein, damit es die Aufgabe gibt
-		OpenPacks = { Text = "Öffne {n} Kisten", Min = 3, Max = 8, Factor = 1.2 },
+		OpenPacks = { Text = "Öffne {n} Kisten", Min = 2, Max = 5, Factor = 1.2 },
 		Steal = { Text = "Klau {n} Kreatur(en) aus fremden Bases", Min = 1, Max = 2, Factor = 2, Players = 2 },
 		Clicks = { Text = "Klicke {n}x für Geld", Min = 150, Max = 400, Factor = 0.8 },
-		Earn = { Text = "Verdiene {n} $", EarnSeconds = 200, MinGoal = 1000, Factor = 1 },
+		Earn = { Text = "Verdiene {n} $", EarnSeconds = 200, MinGoal = 400, Factor = 1 },
 		HitThief = { Text = "Hau {n} Dieb(e) mit der Klatsche", Min = 1, Max = 2, Factor = 1.5, Players = 2 },
-		StarUp = { Text = "Verbessere {n} Kreatur(en) im Inventar", Min = 1, Max = 3, Factor = 1.2 },
+		StarUp = { Text = "Verbessere {n} Kreatur(en)", Min = 1, Max = 3, Factor = 1.2 },
 	},
 }
 
 -- Erfolge -------------------------------------------------------------------------
 -- Meilensteine, die man nebenbei erreicht. Jede Stufe gibt Tokens für den Skill-Baum.
 -- Kind = was gezählt wird, Goals = die Ziele der Reihe nach, Tokens = Belohnung je Ziel.
+-- Text: {n} wird durch das Ziel ersetzt, One = Text für das Ziel 1 (Einzahl).
 -- Gezählt wird über die ganze Zeit, auch über Wiedergeburten hinweg.
 Config.Achievements = {
 	{ Id = "Packs", Kind = "OpenPacks", Icon = "📦", Text = "{n} Kisten geöffnet", Goals = { 5, 25, 100, 400, 1500 }, Tokens = { 1, 1, 2, 2, 3 } },
 	{ Id = "Clicks", Kind = "Clicks", Icon = "👆", Text = "{n} Klicks", Goals = { 250, 2500, 15000, 60000 }, Tokens = { 1, 1, 2, 3 } },
 	{ Id = "Earn", Kind = "Earn", Icon = "💰", Text = "{n} $ verdient", Goals = { 5_000, 250_000, 10_000_000, 500_000_000, 25_000_000_000 }, Tokens = { 1, 1, 2, 2, 3 } },
-	{ Id = "Stars", Kind = "StarUp", Icon = "⭐", Text = "{n} Sterne verteilt", Goals = { 1, 10, 40, 150 }, Tokens = { 1, 1, 2, 3 } },
+	{ Id = "Stars", Kind = "StarUp", Icon = "⭐", Text = "{n} Sterne verteilt", One = "1 Stern verteilt", Goals = { 1, 10, 40, 150 }, Tokens = { 1, 1, 2, 3 } },
 	{ Id = "Legend", Kind = "Legendary", Icon = "👑", Text = "{n} Legendäre gezogen", Goals = { 1, 5, 20 }, Tokens = { 1, 2, 3 } },
 	{ Id = "Base", Kind = "BaseUpgrade", Icon = "🏠", Text = "Base {n}x ausgebaut", Goals = { 1, 4, 10 }, Tokens = { 1, 2, 3 } },
 	{ Id = "Wild", Kind = "Wild", Icon = "☄️", Text = "{n} Wilde heimgebracht", Goals = { 1, 10, 50 }, Tokens = { 1, 2, 3 } },
 	{ Id = "Shadows", Kind = "Shadow", Icon = "👤", Text = "{n} Schatten verjagt", Goals = { 3, 20, 80 }, Tokens = { 1, 2, 3 } },
-	{ Id = "Thief", Kind = "Steal", Icon = "🦹", Text = "{n} Kreaturen geklaut", Goals = { 1, 10, 50 }, Tokens = { 1, 2, 3 } },
+	{ Id = "Thief", Kind = "Steal", Icon = "🦹", Text = "{n} Kreaturen geklaut", One = "1 Kreatur geklaut", Goals = { 1, 10, 50 }, Tokens = { 1, 2, 3 } },
 }
+
+-- Titel eines Erfolgs für ein Ziel, z.B. "25 Kisten geöffnet"
+function Config.AchievementText(achievement, goal: number): string
+	if goal == 1 and achievement.One then
+		return achievement.One
+	end
+	return (string.gsub(achievement.Text, "{n}", Config.FormatNumber(goal)))
+end
 
 -- Bestenliste
 Config.Leaderboard = {

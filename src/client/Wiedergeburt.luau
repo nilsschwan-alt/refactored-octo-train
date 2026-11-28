@@ -97,7 +97,11 @@ return function(ctx)
 			unlockText.TextColor3 = Stil.Gold
 			unlockLine.Color = Stil.Gold
 		end
-		costBar.Set(money / cost, `{Config.FormatNumber(money)} / {Config.FormatNumber(cost)} $`, if money >= cost then Stil.Green else PURPLE)
+		if money >= cost then
+			costBar.Set(1, "Bereit!", Stil.Green)
+		else
+			costBar.Set(money / cost, `{Config.FormatNumber(money)} / {Config.FormatNumber(cost)} $`, PURPLE)
+		end
 		doRebirth.SetEnabled(money >= cost, PURPLE)
 		tokenText.Text = `💠 Tokens: {tokens}`
 	end

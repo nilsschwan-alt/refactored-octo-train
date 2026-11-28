@@ -181,7 +181,7 @@ local function starBurst(center: UDim2, color: Color3, amount: number, distance:
 	for i = 1, amount do
 		local star = Instance.new("TextLabel")
 		star.BackgroundTransparency = 1
-		star.Text = if i % 3 == 0 then "✦" else "★"
+		star.Text = "★"
 		star.TextScaled = true
 		star.TextColor3 = if i % 2 == 0 then color else Color3.new(1, 1, 1)
 		star.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -565,7 +565,7 @@ Remotes.MoneyPopup.OnClientEvent:Connect(function(amount: number)
 	for i = 1, coins do
 		local coin = Instance.new("TextLabel")
 		coin.BackgroundTransparency = 1
-		coin.Text = "🪙"
+		coin.Text = "💰"
 		coin.TextScaled = true
 		coin.AnchorPoint = Vector2.new(0.5, 0.5)
 		coin.Size = UDim2.fromOffset(34, 34)
@@ -708,6 +708,8 @@ local function showBigText(text: string, color: Color3, sound: string?, doFlash:
 		shake(if sound == "Hit" then 4 else 2.5, 0.5)
 	end
 	if doFlash then
+		-- rot nur beim Alarm, sonst blitzt es in der Farbe des Textes (Erfolg = Gold)
+		flash.BackgroundColor3 = if sound == "Stolen" then Color3.fromRGB(255, 0, 0) else color:Lerp(WHITE, 0.25)
 		task.spawn(function()
 			for _ = 1, 3 do
 				flash.BackgroundTransparency = 0.55
@@ -736,20 +738,48 @@ local function showBigText(text: string, color: Color3, sound: string?, doFlash:
 		end
 	end)
 end
-Remotes.BigText.OnClientEvent:Connect(function(text: string, color: Color3, sound: string?, doFlash: boolean?)
-	if sound == "Achievement" then
-		-- Erfolge platzen nicht in eine Kisten-Öffnung: warten, bis die Show vorbei ist
-		-- (während der Show ist die normale Oberfläche ausgeblendet)
-		task.wait(0.6)
-		if not gui.Enabled then
-			while not gui.Enabled do
-				task.wait(0.2)
-			end
-			task.wait(0.8)
+-- Große Texte kommen der Reihe nach, jeder bleibt kurz stehen. So wird aus mehreren
+-- Belohnungen im selben Moment (Aufgabe + Sterne + Erfolg) eine Kette statt nur der letzten.
+do
+	local queue = {} -- { { Text, Farbe, Ton, Blitz }, ... }
+	local running = false
+	Remotes.BigText.OnClientEvent:Connect(function(text: string, color: Color3, sound: string?, doFlash: boolean?)
+		if sound == "Stolen" or sound == "Hit" then
+			-- Alarm: sofort, ohne Warten
+			showBigText(text, color, sound, doFlash)
+			return
 		end
-	end
-	showBigText(text, color, sound, doFlash)
-end)
+		if sound == "Skill" and gui:GetAttribute("FensterOffen") == true then
+			-- im offenen Skill-Baum feiert die Karte selbst, hier reicht der Ton
+			playSound(sound)
+			return
+		end
+		table.insert(queue, { text, color, sound, doFlash })
+		if running then
+			return
+		end
+		running = true
+		while #queue > 0 do
+			local item = table.remove(queue, 1)
+			if item[3] == "Quest" or item[3] == "Achievement" then
+				-- Belohnungen platzen nicht in eine Kisten-Öffnung: warten, bis die Show vorbei
+				-- ist (während der Show ist die normale Oberfläche ausgeblendet)
+				task.wait(0.5)
+				if not gui.Enabled then
+					while not gui.Enabled do
+						task.wait(0.2)
+					end
+					task.wait(0.8)
+				end
+			end
+			showBigText(item[1], item[2], item[3], item[4])
+			if #queue > 0 then
+				task.wait(1.5)
+			end
+		end
+		running = false
+	end)
+end
 
 -- Server-Ansage (für alle) mit Konfetti -----------------------------------------
 local announceBox = label({
@@ -766,7 +796,7 @@ corner(announceBox, 12)
 local announceStroke = stroke(announceBox, Color3.new(1, 1, 1), 3)
 local announceToken = 0
 
-Remotes.Announce.OnClientEvent:Connect(function(text: string, color: Color3)
+Remotes.Announce.OnClientEvent:Connect(function(text: string, color: Color3, quiet: boolean?)
 	announceToken += 1
 	local token = announceToken
 	announceBox.Text = text
@@ -776,7 +806,9 @@ Remotes.Announce.OnClientEvent:Connect(function(text: string, color: Color3)
 	announceBox.Visible = true
 	tween(announceBox, 0.4, { Position = UDim2.new(0.5, -320, 0, 8) }, Enum.EasingStyle.Back)
 	playSound("Announce")
-	confetti(40)
+	if not quiet then
+		confetti(40) -- quiet = Meldung ohne Grund zum Feiern
+	end
 	task.delay(5, function()
 		if token == announceToken then
 			tween(announceBox, 0.4, { Position = UDim2.new(0.5, -320, 0, -60) })
@@ -3763,7 +3795,8 @@ require(script.Parent:WaitForChild("Klicker"))({
 		return opening
 	end,
 	WindowOpen = function()
-		return gui:GetAttribute("FensterOffen") == true
+		-- auch während der Kisten-Show (dann ist die normale Oberfläche aus)
+		return gui:GetAttribute("FensterOffen") == true or opening or not gui.Enabled
 	end,
 })
 

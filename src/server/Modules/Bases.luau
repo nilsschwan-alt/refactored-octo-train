@@ -38,8 +38,9 @@ function Bases.BigText(player: Player, text: string, color: Color3, sound: strin
 end
 
 -- Ansage für den ganzen Server (mit Konfetti)
-function Bases.Announce(text: string, color: Color3)
-	remotes.Announce:FireAllClients(text, color)
+-- quiet = true: ohne Konfetti (für Meldungen, bei denen es nichts zu feiern gibt)
+function Bases.Announce(text: string, color: Color3, quiet: boolean?)
+	remotes.Announce:FireAllClients(text, color, quiet)
 end
 
 -- Seltener Fund? Dann großer Reveal für alle
