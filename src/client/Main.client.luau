@@ -3882,8 +3882,12 @@ local willkommen = require(script.Parent:WaitForChild("Willkommen"))({
 	end,
 })
 
--- Hintergrundmusik mit Knopf zum Ausschalten (eigene Datei: Musik.luau)
+-- Hintergrundmusik mit Lautstärke-Regler am Knopf "Musik" (eigene Datei: Musik.luau)
 require(script.Parent:WaitForChild("Musik"))({
+	Stil = Stil,
+	Label = label,
+	Corner = corner,
+	Stroke = stroke,
 	HudButton = hudButton,
 	PlaySound = playSound,
 	Tween = tween,

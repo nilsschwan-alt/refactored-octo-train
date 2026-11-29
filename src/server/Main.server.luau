@@ -153,7 +153,7 @@ local function onPlayerAdded(player: Player)
 	if not saveable then
 		Bases.Notify(player, "Hinweis: Dein Fortschritt wird gerade nicht gespeichert.", Color3.fromRGB(255, 200, 90))
 	end
-	player:SetAttribute("MusicOff", data.MusicOff == true)
+	player:SetAttribute("MusicVolume", data.MusicVolume)
 	player.CharacterAdded:Connect(function(character)
 		onCharacter(player, character)
 	end)
@@ -282,12 +282,13 @@ Players.PlayerRemoving:Connect(function(player)
 	lastInventory[player] = nil
 end)
 
--- Einstellungen vom Client (bisher nur: Musik an/aus)
+-- Einstellungen vom Client (bisher nur: Lautstärke der Musik)
 remotes.Setting.OnServerEvent:Connect(function(player, name, value)
 	local state = Bases.GetState(player)
-	if state and name == "Music" and type(value) == "boolean" then
-		state.Data.MusicOff = not value
-		player:SetAttribute("MusicOff", not value)
+	if state and name == "MusicVolume" and type(value) == "number" and value == value then
+		local volume = math.clamp(math.round(value * 100) / 100, 0, 1)
+		state.Data.MusicVolume = volume
+		player:SetAttribute("MusicVolume", volume)
 	end
 end)
 
