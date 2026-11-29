@@ -140,8 +140,8 @@ end
 
 -- Preis für den Ausbau auf diese Stufe (Fähigkeit "Baumeister" macht ihn billiger)
 function Bases.UpgradeCost(state, level): number
-	local index = table.find(Config.BaseLevels, level) or 1
-	local cost = Config.BaseCost(index, state.Data.Rebirths)
+	local index = table.find(Config.BaseLevels, level)
+	local cost = if index then Config.BaseCost(index, state.Data.Rebirths) else level.Cost
 	return math.floor(cost * (1 - Bases.Skill(state, "UpgradeDiscount")))
 end
 
