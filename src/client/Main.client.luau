@@ -2237,7 +2237,9 @@ local function setupShow(show)
 		StarterGui:SetCore("TopbarEnabled", false)
 	end)
 	pcall(function()
-		for _, kind in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.Chat, Enum.CoreGuiType.EmotesMenu } do
+		-- Die Spielerliste nicht anfassen: Wird sie wieder eingeschaltet, klappt Roblox sie auf
+		-- (ohne Leiste oben ist sie während der Show ohnehin weg)
+		for _, kind in { Enum.CoreGuiType.Backpack, Enum.CoreGuiType.Chat, Enum.CoreGuiType.EmotesMenu } do
 			show.CoreGui[kind] = StarterGui:GetCoreGuiEnabled(kind)
 			StarterGui:SetCoreGuiEnabled(kind, false)
 		end

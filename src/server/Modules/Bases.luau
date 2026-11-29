@@ -114,7 +114,7 @@ function Bases.AddMoney(state, amount: number, source: string?)
 	end
 	state.Player:SetAttribute("Money", math.floor(state.Data.Money))
 	if state.MoneyValue then
-		state.MoneyValue.Value = math.floor(state.Data.Money)
+		state.MoneyValue.Value = Config.FormatNumber(state.Data.Money)
 	end
 end
 
@@ -852,8 +852,10 @@ function Bases.AddPlayer(player: Player, data, saveable: boolean)
 
 	local leaderstats = Instance.new("Folder")
 	leaderstats.Name = "leaderstats"
-	local money = Instance.new("IntValue")
+	-- als Text, damit in der Spielerliste "46,2M" steht statt 46200000
+	local money = Instance.new("StringValue")
 	money.Name = "Geld"
+	money.Value = Config.FormatNumber(data.Money)
 	money.Parent = leaderstats
 	local levelValue = Instance.new("IntValue")
 	levelValue.Name = "Base"
