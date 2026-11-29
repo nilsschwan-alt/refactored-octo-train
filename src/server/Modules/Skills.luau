@@ -36,6 +36,7 @@ function Skills.Buy(player: Player, id: string)
 	data.Tokens -= cost
 	data.Skills[id] = level + 1
 	Bases.RefreshStats(state)
+	Bases.Track(state, "Skill", 1) -- für die Einführung
 	Steal.ApplySpeeds()
 	if id == "SellBonus" then
 		Bases.RenderAll(state) -- Verkaufspreise an den Kreaturen neu schreiben

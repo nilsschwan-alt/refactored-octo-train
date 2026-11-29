@@ -1235,7 +1235,8 @@ local function packPreview(parent: GuiObject, pack, size: number, centerY: numbe
 end
 
 local function percentText(percent: number): string
-	return if percent < 1 then string.format("%.1f %%", percent) else string.format("%d %%", math.floor(percent + 0.5))
+	-- deutsches Komma: 0,3 %
+	return if percent < 1 then (string.gsub(string.format("%.1f %%", percent), "%.", ",")) else string.format("%d %%", math.floor(percent + 0.5))
 end
 
 -- Liste links ---------------------------------------------------------------------
@@ -3557,7 +3558,12 @@ local function refreshPrompt(prompt: ProximityPrompt)
 		local ownerId = plot and plot:GetAttribute("OwnerUserId")
 		local isMine = ownerId == player.UserId
 		if kind == "Steal" then
-			enabled = active and ownerId ~= nil and not isMine and not plot:GetAttribute("Locked") and not carrying
+			enabled = active
+				and ownerId ~= nil
+				and not isMine
+				and not plot:GetAttribute("Locked")
+				and not plot:GetAttribute("Protected") -- Neulings-Schutz
+				and not carrying
 		else
 			enabled = active and isMine
 		end
@@ -3655,6 +3661,7 @@ end)
 
 -- Aufgaben (rechts) ---------------------------------------------------------------
 local questBox = Instance.new("Frame")
+questBox.Name = "Aufgaben" -- die Einführung zeigt hierhin
 questBox.Active = true -- fängt Klicks ab, damit hier kein Klick-Geld entsteht
 questBox.Size = UDim2.fromOffset(300, 36)
 questBox.Position = UDim2.new(1, -312, 0, 112)
@@ -3846,9 +3853,38 @@ require(script.Parent:WaitForChild("Klicker"))({
 	end,
 })
 
+-- Willkommen-Fenster beim Joinen: Offline-Geld und Tages-Serie (eigene Datei: Willkommen.luau)
+local willkommen = require(script.Parent:WaitForChild("Willkommen"))({
+	Gui = gui,
+	Stil = Stil,
+	Label = label,
+	Tween = tween,
+	PlaySound = playSound,
+	StarBurst = starBurst,
+	Confetti = confetti,
+	Busy = function()
+		return opening
+	end,
+})
+
+-- Einführung für Neue: Karte mit dem nächsten Schritt und Pfeil (eigene Datei: Einfuehrung.luau)
+require(script.Parent:WaitForChild("Einfuehrung"))({
+	Stil = Stil,
+	Label = label,
+	Tween = tween,
+	PlaySound = playSound,
+	Corner = corner,
+	Stroke = stroke,
+	Confetti = confetti,
+	BagPanel = menus.BagPanel,
+	Busy = function()
+		return opening
+	end,
+})
+
 -- Es ist immer nur ein Fenster offen: Geht eins auf, gehen die anderen zu.
 do
-	local panels = { shop, rebirth.Panel, menus.SkillPanel, menus.BagPanel, welten.Panel }
+	local panels = { shop, rebirth.Panel, menus.SkillPanel, menus.BagPanel, welten.Panel, willkommen.Panel }
 	for _, panel in panels do
 		panel:GetPropertyChangedSignal("Visible"):Connect(function()
 			if panel.Visible then

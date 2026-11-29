@@ -457,7 +457,7 @@ local function spawnShadows()
 		end
 		-- Wer gerade in einer Welt unterwegs ist, bleibt verschont (er könnte sich nicht wehren)
 		local world = player:GetAttribute("World")
-		local away = type(world) == "string" and world ~= ""
+		local away = (type(world) == "string" and world ~= "") or Bases.NewbieLeft(state) > 0 -- Neulinge auch
 		local slot = if plot and not away and count < S.MaxPerBase then pickSlot(state) else nil
 		if slot then
 			local target = Map.SlotCFrame(plot, slot).Position

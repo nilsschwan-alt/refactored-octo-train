@@ -21,13 +21,15 @@ local Rebirth = require(Modules.Rebirth)
 local Skills = require(Modules.Skills)
 local Worlds = require(Modules.Worlds)
 local Leaderboard = require(Modules.Leaderboard)
+local Welcome = require(Modules.Welcome)
+local Tutorial = require(Modules.Tutorial)
 
 print(`[Server] {Config.GameName} v{Config.Version} startet ...`)
 
 -- Remotes (Kommunikation Server <-> Client) ----------------------------------
 local remotes = Instance.new("Folder")
 remotes.Name = "Remotes"
-for _, name in { "Notify", "BigText", "Announce", "MoneyPopup", "OpenPacks", "BuyPack", "PackResult", "Pop", "Quests", "Rebirth", "BuySkill", "Inventory", "InventoryAction", "Achievements", "Travel", "GoHome", "TravelTo", "Click", "Clicked", "EventFx" } do
+for _, name in { "Notify", "BigText", "Announce", "MoneyPopup", "OpenPacks", "BuyPack", "PackResult", "Pop", "Quests", "Rebirth", "BuySkill", "Inventory", "InventoryAction", "Achievements", "Travel", "GoHome", "TravelTo", "Click", "Clicked", "EventFx", "Welcome", "Tutorial" } do
 	local event = Instance.new("RemoteEvent")
 	event.Name = name
 	event.Parent = remotes
@@ -50,7 +52,9 @@ do
 end
 Quests.Init(remotes)
 Achievements.Init(remotes) -- nach den Aufgaben: zählt alles mit, was dort gezählt wird
+Tutorial.Init(remotes) -- nach den Erfolgen: braucht deren Zähler
 Leaderboard.Start(mapFolder)
+Welcome.Init(remotes)
 
 -- Klatsche (zum Schlagen von Dieben) -------------------------------------------
 local function giveSlapper(player: Player)
@@ -132,10 +136,17 @@ end
 local function onPlayerAdded(player: Player)
 	local data, saveable = Data.Load(player.UserId)
 	if not player.Parent then
-		return -- schon wieder weg
+		-- schon wieder weg: Sperre freigeben, sonst muss der nächste Server warten
+		if saveable then
+			Data.Release(player.UserId)
+		end
+		return
 	end
 	local state = Bases.AddPlayer(player, data, saveable)
 	if not state then
+		if saveable then
+			Data.Release(player.UserId)
+		end
 		player:Kick("Dieser Server ist voll (alle Bases belegt). Bitte nochmal joinen!")
 		return
 	end
@@ -150,9 +161,15 @@ local function onPlayerAdded(player: Player)
 	end
 	print(`[Server] {player.Name} hat Base {state.Plot.Index} bekommen.`)
 	Quests.Fill(state)
+	task.delay(2, function()
+		if player.Parent and Bases.GetState(player) == state then
+			Tutorial.Start(state)
+		end
+	end)
+	-- Willkommen-Fenster: Offline-Geld und Tages-Serie
 	task.delay(4, function()
 		if player.Parent and Bases.GetState(player) == state then
-			Bases.CheckDailyBonus(state)
+			Welcome.Check(state)
 		end
 	end)
 end
@@ -161,11 +178,13 @@ local function onPlayerRemoving(player: Player)
 	Steal.OnPlayerLeaving(player)
 	local state = Bases.RemovePlayer(player)
 	if state then
+		Welcome.OnLeave(state) -- noch nicht abgeholtes Geld kommt vorher aufs Konto
 		Quests.Forget(state)
+		Tutorial.Forget(state)
 		task.spawn(Leaderboard.Submit, player, state)
 	end
 	if state and state.Saveable then
-		Data.Save(player.UserId, state.Data)
+		Data.Save(player.UserId, state.Data, true)
 	end
 end
 
@@ -290,20 +309,18 @@ task.spawn(function()
 	end
 end)
 
--- Beim Herunterfahren alle speichern
+-- Beim Herunterfahren alle speichern und warten, bis wirklich alles gespeichert ist
+-- (auch die Speicherungen von Spielern, die gerade erst gegangen sind)
 game:BindToClose(function()
-	local pending = 0
 	for player, state in Bases.States do
 		if state.Saveable then
-			pending += 1
-			task.spawn(function()
-				Data.Save(player.UserId, state.Data)
-				pending -= 1
-			end)
+			Welcome.OnLeave(state)
+			task.spawn(Data.Save, player.UserId, state.Data, true)
 		end
 	end
+	task.wait(0.1)
 	local start = os.clock()
-	while pending > 0 and os.clock() - start < 25 do
+	while Data.Pending > 0 and os.clock() - start < 25 do
 		task.wait(0.2)
 	end
 end)
