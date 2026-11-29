@@ -757,7 +757,15 @@ do
 			return
 		end
 		if #queue >= 6 then
-			table.remove(queue, 1) -- nicht endlos alte Texte nachreichen
+			-- nicht endlos alte Texte nachreichen: die älteste Belohnung fällt weg
+			local drop = 1
+			for i, waiting in queue do
+				if waiting[3] == "Quest" or waiting[3] == "Achievement" then
+					drop = i
+					break
+				end
+			end
+			table.remove(queue, drop)
 		end
 		local entry = { text, color, sound, doFlash }
 		if sound == "Quest" or sound == "Achievement" then
@@ -797,6 +805,12 @@ do
 			local item = table.remove(queue, 1)
 			if not item then
 				break
+			end
+			if (item[3] == "Quest" or item[3] == "Achievement") and not gui.Enabled then
+				-- inzwischen läuft wieder eine Show: zurück in die Schlange und nochmal warten
+				item.Waited = nil
+				table.insert(queue, 1, item)
+				continue
 			end
 			-- immer genug Abstand zum vorigen Text (kürzer, wenn noch mehrere warten)
 			local gap = lastShown + (if #queue >= 2 then 1 else 1.5) - os.clock()
