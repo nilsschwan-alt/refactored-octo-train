@@ -170,9 +170,26 @@ function Steal.TryStart(thief: Player, plotIndex: number, slot: number)
 		Bases.Notify(thief, "Diese Base ist abgeschlossen!", RED)
 		return
 	end
+	local newbie = Bases.NewbieLeft(oState)
+	if newbie > 0 then
+		Bases.Notify(thief, `🛡️ {owner.DisplayName} ist neu hier und hat noch {math.ceil(newbie / 60)} Min Neulings-Schutz.`, RED)
+		return
+	end
 	local entry = oState.Data.Slots[tostring(slot)]
 	if not entry or plot.Stolen[slot] then
 		return
+	end
+	if Config.Steal.KeepLast then
+		local left = 0
+		for slotKey in oState.Data.Slots do
+			if not plot.Stolen[tonumber(slotKey)] then
+				left += 1
+			end
+		end
+		if left <= 1 then
+			Bases.Notify(thief, "Das ist das letzte Monster dieser Base, das darfst du nicht klauen!", RED)
+			return
+		end
 	end
 	if Bases.Skill(oState, "Vault") > 0 and Bases.BestSlot(oState) == slot then
 		Bases.Notify(thief, `🏦 {Config.EntryName(entry)} liegt im Tresor und kann nicht geklaut werden!`, RED)
@@ -188,6 +205,12 @@ function Steal.TryStart(thief: Player, plotIndex: number, slot: number)
 	local info = { Source = "base", Owner = owner, Plot = plot, Slot = slot, Slow = Bases.Skill(oState, "ThiefSlow") }
 	if not startCarry(thief, entry, info) then
 		return
+	end
+	-- Wer selbst klaut, verliert seinen Neulings-Schutz
+	if Bases.NewbieLeft(tState) > 0 then
+		tState.Data.PlayTime = math.max(tState.Data.PlayTime, Config.Steal.NewbieShield)
+		Bases.Notify(thief, "🛡️ Du klaust selbst, darum ist dein Neulings-Schutz jetzt vorbei!", YELLOW)
+		Bases.RefreshPlot(tState.Plot)
 	end
 	-- Kreatur aus der Base nehmen (bleibt im Spielstand des Besitzers!)
 	plot.Stolen[slot] = thief

@@ -4,7 +4,7 @@
 local Config = {}
 
 Config.GameName = "Kreaturen-Klau"
-Config.Version = "0.18.0"
+Config.Version = "0.19.0"
 
 -- Geld & Speichern ---------------------------------------------------------
 Config.StartMoney = 300 -- reicht für die erste Holz-Kiste
@@ -24,6 +24,10 @@ Config.Steal = {
 	HitCooldown = 0.8, -- Sekunden zwischen zwei Schlägen
 	StunTime = 1.5, -- so lange steht ein getroffener Dieb still
 	MaxStealDistance = 14, -- so nah muss man an der Kreatur stehen
+	-- Neulings-Schutz: In den ersten X Sekunden Spielzeit kann niemand deine Base beklauen
+	-- (auch keine Schatten-Diebe). Wer selbst klaut, verliert den Schutz sofort.
+	NewbieShield = 600,
+	KeepLast = true, -- das letzte Monster in einer Base kann nie geklaut werden
 }
 
 -- Base-Schloss
@@ -284,7 +288,7 @@ Config.Skills = {
 		{ Id = "SellBonus", Branch = "Glueck", Name = "Händler", Icon = "🤝", Max = 3, Costs = { 2, 3, 4 }, PerLevel = 0.1, Percent = true, Text = "+{v} % Geld beim Verkaufen" },
 		{ Id = "StarLuck", Branch = "Glueck", Name = "Sternen-Glück", Icon = "✨", Max = 3, Costs = { 2, 3, 4 }, PerLevel = 0.05, Percent = true, Text = "{v} % Chance auf einen Extra-Stern beim Verbessern" },
 		{ Id = "TokenLuck", Branch = "Glueck", Name = "Token-Finder", Icon = "💠", Max = 3, Costs = { 2, 3, 4 }, PerLevel = 0.1, Percent = true, Text = "{v} % Chance auf ein Extra-Token bei jeder Aufgabe" },
-		{ Id = "DailyLuck", Branch = "Glueck", Name = "Frühaufsteher", Icon = "🌅", Max = 3, Costs = { 2, 3, 4 }, PerLevel = 0.5, Percent = true, Text = "Der Tagesbonus ist +{v} % größer" },
+		{ Id = "DailyLuck", Branch = "Glueck", Name = "Frühaufsteher", Icon = "🌅", Max = 3, Costs = { 2, 3, 4 }, PerLevel = 0.5, Percent = true, Text = "Die Tages-Serie gibt +{v} % mehr Geld" },
 		{ Id = "MythicLuck", Branch = "Glueck", Name = "Glückspilz", Icon = "🍄", Max = 1, Costs = { 8 }, PerLevel = 1, Percent = true, Text = "Mythisch: +{v} % wahrscheinlicher" },
 		{ Id = "Heritage", Branch = "Glueck", Name = "Erbstück", Icon = "🧳", Max = 2, Costs = { 3, 5 }, PerLevel = 1, Text = "Wiedergeburt: {v} Kreatur(en) mehr behalten, Stein-Burg gratis" },
 		{ Id = "StartMoney", Branch = "Glueck", Name = "Startkapital", Icon = "💼", Max = 3, Costs = { 2, 3, 4 }, PerLevel = 5, Percent = true, Text = "+{v} % Startgeld nach der Wiedergeburt" },
@@ -327,7 +331,9 @@ function Config.SkillText(skill, level: number): string
 	if skill.Percent then
 		value *= 100
 	end
-	local shown = if math.abs(value - math.floor(value + 0.5)) < 0.001 then tostring(math.floor(value + 0.5)) else string.format("%.1f", value)
+	local shown = if math.abs(value - math.floor(value + 0.5)) < 0.001
+		then tostring(math.floor(value + 0.5))
+		else (string.gsub(string.format("%.1f", value), "%.", ",")) -- deutsches Komma
 	shown = string.gsub(shown, "%.", ",") -- deutsches Komma: "0,5 Sekunden"
 	return (string.gsub(skill.Text, "{v}", shown))
 end
@@ -748,8 +754,55 @@ Config.Events = {
 	},
 }
 
--- Tagesbonus (einmal pro Tag beim Joinen), je nach Base-Stufe
-Config.DailyBonus = { 500, 2000, 10000, 50000, 200000 }
+-- Einführung für neue Spieler -------------------------------------------------------------
+-- Eine Karte unten in der Mitte erklärt Schritt für Schritt die ersten Minuten, ein Pfeil
+-- zeigt auf den passenden Knopf. Kind = was zählt (wie bei den Erfolgen: alles, was schon
+-- vorher erledigt war, zählt mit, dann wird der Schritt übersprungen), Goal = wie oft.
+-- Target = worauf der Pfeil zeigt (Name eines Knopfs in der linken Leiste, "Aufgaben",
+-- "Upgrade" = der grüne Knopf in der eigenen Base, "Welt" = nur der Hinweis).
+-- Wait = andere Anzeige, solange man für den Schritt noch ein Token braucht.
+-- Jeder Schritt gibt StepMoney, am Ende gibt es Reward.
+Config.Tutorial = {
+	StepMoney = 100,
+	Reward = { Money = 500, Tokens = 1 },
+	Steps = {
+		{ Kind = "Clicks", Goal = 10, Target = "Welt", Text = "Klick oder tipp irgendwo in die Welt. Jeder Klick gibt Geld!" },
+		{ Kind = "OpenPacks", Goal = 1, Target = "ShopKnopf", Text = "Öffne den Shop und kauf dir eine Holz-Kiste!" },
+		{ Kind = "OpenBag", Goal = 1, Target = "InventarKnopf", Text = "Deine Monster verdienen jede Sekunde Geld. Schau sie dir im Inventar an!" },
+		{ Kind = "BaseUpgrade", Goal = 1, Target = "Upgrade", Text = "Bau deine Base aus: Lauf zum grünen Upgrade-Knopf in deiner Base!" },
+		{
+			Kind = "Skill",
+			Goal = 1,
+			Target = "SkillsKnopf",
+			Text = "Du hast ein 💠 Token! Lerne damit einen Skill im Skill-Baum.",
+			-- solange man noch kein Token hat:
+			Wait = { Target = "Aufgaben", Text = "Schaff eine Aufgabe hier rechts: Jede gibt ein 💠 Token für den Skill-Baum!" },
+		},
+		{ Kind = "Done", Goal = 1, Target = "RebirthKnopf", Text = "Dein großes Ziel: die Wiedergeburt! Sie macht dich für immer reicher und schaltet neue Kisten frei.", Button = "Los geht's!" },
+	},
+}
+
+-- Wiederkommen lohnt sich ------------------------------------------------------------
+-- Offline-Geld: Während man weg ist, verdienen die Monster weiter, aber nur einen Teil.
+-- Beim nächsten Join gibt es das Geld im Willkommen-Fenster.
+Config.Offline = {
+	Share = 0.1, -- so viel vom normalen Einkommen gibt es offline (0.1 = 10 %)
+	MaxHours = 3, -- länger zählt nicht
+	MinMinutes = 3, -- wer kürzer weg war, bekommt nichts
+}
+-- Tages-Serie: einmal pro Tag beim Joinen. Wer einen Tag auslässt, fängt wieder bei Tag 1 an.
+-- Nach Tag 7 geht es wieder mit Tag 1 weiter.
+-- Seconds = so viele Sekunden vom eigenen Einkommen, Min = aber mindestens so viel Geld,
+-- Tokens = Tokens für den Skill-Baum dazu. Die Fähigkeit "Frühaufsteher" macht das Geld größer.
+Config.Daily = {
+	{ Seconds = 60, Min = 500 },
+	{ Seconds = 90, Min = 1000 },
+	{ Seconds = 120, Min = 1500, Tokens = 1 },
+	{ Seconds = 150, Min = 2000 },
+	{ Seconds = 180, Min = 3000, Tokens = 1 },
+	{ Seconds = 240, Min = 4000 },
+	{ Seconds = 300, Min = 6000, Tokens = 3 },
+}
 
 -- Sounds -------------------------------------------------------------------
 -- Grund-Geräusche. Die mitgelieferten Roblox-Sounds funktionieren immer.
@@ -988,6 +1041,7 @@ function Config.FormatNumber(n: number): string
 			local value = n / unit[1]
 			local text = if value >= 100 then tostring(math.floor(value)) else string.format("%.1f", value)
 			text = text:gsub("%.0$", "")
+			text = text:gsub("%.", ",") -- deutsches Komma: 2,5K
 			return text .. unit[2]
 		end
 	end
@@ -997,7 +1051,7 @@ end
 -- Wie FormatNumber, aber kleine krumme Werte mit einer Nachkommastelle (für "+3.2 $/s")
 function Config.FormatRate(n: number): string
 	if n < 100 and math.abs(n - math.floor(n + 0.5)) > 0.04 then
-		return string.format("%.1f", n)
+		return (string.gsub(string.format("%.1f", n), "%.", ","))
 	end
 	return Config.FormatNumber(n + 0.04)
 end

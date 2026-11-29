@@ -93,6 +93,11 @@ function Bases.LockCooldown(state): number
 	return math.max(10, Config.LockCooldown - Bases.Skill(state, "LockCooldown"))
 end
 
+-- Neulings-Schutz: so viele Sekunden ist die Base noch sicher vor Dieben (0 = kein Schutz mehr)
+function Bases.NewbieLeft(state): number
+	return math.max(0, (Config.Steal.NewbieShield or 0) - state.Data.PlayTime)
+end
+
 -- Geld ---------------------------------------------------------------------------
 -- source = "quest": zählt nicht für die "Verdiene X $"-Aufgabe
 function Bases.AddMoney(state, amount: number, source: string?)
@@ -774,6 +779,7 @@ function Bases.RefreshPlot(plot)
 		plot.LockPrompt:SetAttribute("Active", false)
 		plot.UpgradePrompt:SetAttribute("Active", false)
 		plot.Model:SetAttribute("Locked", false)
+		plot.Model:SetAttribute("Protected", false)
 		return
 	end
 
@@ -793,12 +799,18 @@ function Bases.RefreshPlot(plot)
 	else
 		labels[3].Text = if Bases.LocksDisabled then "Diebes-Nacht: kein Schloss!" else "Offen"
 		labels[3].TextColor3 = if Bases.LocksDisabled then RED else Color3.fromRGB(150, 255, 150)
+		local newbie = Bases.NewbieLeft(state)
+		if newbie > 0 then
+			labels[3].Text = `🛡️ Neulings-Schutz ({math.ceil(newbie / 60)} Min)`
+			labels[3].TextColor3 = Color3.fromRGB(120, 220, 255)
+		end
 		plot.Laser.Transparency = 1
 		local wait = math.ceil(state.LockReadyAt - now)
 		plot.LockPrompt.ActionText = if wait > 0 then `Bereit in {wait}s` else `Abschließen ({Bases.LockTime(state)}s)`
 	end
 	plot.LockPrompt:SetAttribute("Active", true)
 	plot.Model:SetAttribute("Locked", state.Locked)
+	plot.Model:SetAttribute("Protected", Bases.NewbieLeft(state) > 0)
 
 	local nextLevel = Config.BaseLevels[level + 1]
 	if nextLevel then
@@ -889,19 +901,6 @@ function Bases.RemovePlayer(player: Player)
 	Map.BuildDecor(plot, 1)
 	Bases.RefreshPlot(plot)
 	return state
-end
-
--- Tagesbonus beim Joinen
-function Bases.CheckDailyBonus(state)
-	local today = math.floor(os.time() / 86400)
-	if state.Data.LastDaily >= today then
-		return
-	end
-	state.Data.LastDaily = today
-	local bonus = math.floor((Config.DailyBonus[state.Data.BaseLevel] or Config.DailyBonus[1]) * (1 + Bases.Skill(state, "DailyLuck")))
-	Bases.AddMoney(state, bonus)
-	Bases.BigText(state.Player, `TAGESBONUS +{Config.FormatNumber(bonus)} $`, Color3.fromRGB(255, 220, 60), "Reveal")
-	remotes.MoneyPopup:FireClient(state.Player, bonus)
 end
 
 -- Aktionen -------------------------------------------------------------------------
@@ -996,6 +995,7 @@ function Bases.Tick(dt: number)
 		if income > 0 then
 			Bases.AddMoney(state, income * dt)
 		end
+		state.Data.PlayTime += dt
 		player:SetAttribute("Income", income)
 		if state.Locked and now >= state.LockEnd then
 			state.Locked = false
