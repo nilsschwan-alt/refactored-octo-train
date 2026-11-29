@@ -27,6 +27,12 @@ local TITLES = {
 	Diebesnacht = "🌙 DIEBES-NACHT",
 	Klickfieber = "🔥 KLICK-FIEBER",
 }
+local COLORS = {
+	Meteor = Color3.fromRGB(255, 140, 40),
+	Goldrausch = Color3.fromRGB(255, 215, 50),
+	Diebesnacht = Color3.fromRGB(150, 120, 255),
+	Klickfieber = Color3.fromRGB(255, 110, 50),
+}
 local RED = Color3.fromRGB(255, 90, 90)
 local GREEN = Color3.fromRGB(120, 255, 140)
 local BLUE = Color3.fromRGB(120, 200, 255)
