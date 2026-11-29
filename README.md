@@ -94,6 +94,16 @@ Ohne das läuft das Spiel trotzdem, es wird nur nichts gespeichert (steht dann a
 
 Im Creator Dashboard bzw. in **Game Settings > Places** die **Server-Größe auf 8** stellen, passend zu den 8 Bases.
 
+## Veröffentlichen (v1.0.0)
+
+Die Klick-Liste mit allen Schritten (Voraussetzungen, Publish, Experience Settings, Fragebogen, öffentlich schalten, Beschreibung zum Kopieren, Icon- und Screenshot-Tipps) liegt als Dokument „Kreaturen-Klau veröffentlichen“ bei Claude. Kurz:
+
+1. Playtest stoppen, Pull origin, warten bis Rojo fertig ist, dann **File > Publish to Roblox**.
+2. **File > Experience Settings:** Name, Beschreibung, Genre, Icon, Screenshots; unter Places die **Max Players auf 8**.
+3. **create.roblox.com:** beim Spiel den Fragebogen zur Altersfreigabe ausfüllen, dann unter **Manage Audience** auf **Public** stellen.
+
+Nach jeder Änderung am Spiel: Pull origin, dann wieder **Publish to Roblox**. Neue Server starten dann mit der neuen Version.
+
 ## Wichtig
 
 - **Skripte nur im Repo ändern, nicht in Studio.** Rojo überschreibt Skripte in Studio mit dem Stand aus den Dateien.
