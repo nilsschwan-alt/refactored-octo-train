@@ -86,7 +86,7 @@ return function(ctx)
 		local after = string.gsub(tostring(Config.RebirthMultiplier(rebirths + 1)), "%.", ",")
 		incomeText.Text = `x{now}  →  x{after}`
 		local keep = Config.Rebirth.KeepCreatures + (player:GetAttribute("Sk_Heritage") or 0)
-		desc.Text = `Du behältst deine {keep} besten Kreaturen. Geld und Base-Stufe starten neu. Dafür bekommst du für immer mehr Einkommen und +{Config.Rebirth.TokensPerRebirth} Tokens für den Skill-Baum.`
+		desc.Text = `Du behältst deine {keep} besten Kreaturen. Geld und Base starten neu, der Ausbau wird teurer. Dafür: für immer mehr Einkommen und +{Config.Rebirth.TokensPerRebirth} Tokens.`
 		local unlock = Config.RebirthUnlock(rebirths)
 		if unlock then
 			unlockText.Text = `🎁 Schaltet frei: {unlock.Name} mit neuen, stärkeren Kreaturen!`

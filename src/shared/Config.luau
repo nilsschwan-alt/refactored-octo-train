@@ -4,7 +4,7 @@
 local Config = {}
 
 Config.GameName = "Kreaturen-Klau"
-Config.Version = "0.17.2"
+Config.Version = "0.18.0"
 
 -- Geld & Speichern ---------------------------------------------------------
 Config.StartMoney = 300 -- reicht für die erste Holz-Kiste
@@ -159,6 +159,20 @@ Config.BaseLevels = {
 	{ Name = "Neon-Palast", Cost = 75000, Slots = 10, LockTime = 60, IncomeBonus = 1.5 },
 	{ Name = "Kristall-Festung", Cost = 750000, Slots = 12, LockTime = 75, IncomeBonus = 2.0 },
 }
+-- Nach jeder Wiedergeburt kostet der Ausbau so viel mal mehr (die Base startet ja jedes Mal neu).
+-- So bleibt die Base in jeder Runde ein echtes Ziel. Größer = Base wird später teurer.
+Config.BaseCostGrowth = 20
+-- Preis für den Ausbau auf diese Stufe (levelIndex = 2 bis 5) nach so vielen Wiedergeburten
+function Config.BaseCost(levelIndex: number, rebirths: number?): number
+	local level = Config.BaseLevels[levelIndex]
+	if not level then
+		return 0
+	end
+	local r = math.max(0, rebirths or 0)
+	-- wächst so lange stark, wie neue Kisten dazukommen, danach nur noch wie die Wiedergeburt selbst
+	local steep = math.min(r, #Config.Rebirth.Costs - 1)
+	return math.floor(level.Cost * Config.BaseCostGrowth ^ steep * Config.Rebirth.CostGrowth ^ (r - steep))
+end
 
 -- Map ----------------------------------------------------------------------
 -- Zwei Reihen mit je 4 Bases, dazwischen eine Straße.
@@ -359,7 +373,9 @@ end
 -- Jede Kiste hat ihre eigenen Kreaturen (siehe oben, Feld Pack).
 -- Rebirths = so viele Wiedergeburten braucht man, um die Kiste kaufen zu dürfen.
 -- Weights = Chancen pro Seltenheit. Mythisch gibt es erst ab der Kristall-Kiste.
--- Faustregel: Jede Kiste kostet etwa das 20- bis 25-Fache der vorigen.
+-- Faustregel: Die Gold-Kiste kostet das 25-Fache der Holz-Kiste, danach jede Kiste etwa das
+-- 30- bis 50-Fache der vorigen. Ihre Kreaturen verdienen aber nur rund 8x so viel. Darum dauert
+-- jede Runde länger als die davor. Kleinere Preise = schnelleres Spiel.
 -- Pity: Nach so vielen Kisten ohne Legendär oder besser ist die nächste garantiert Legendär+.
 Config.PityThreshold = 20
 Config.Packs = {
@@ -382,7 +398,7 @@ Config.Packs = {
 	{
 		Id = "Kristall",
 		Name = "Kristall-Kiste",
-		Price = 200_000,
+		Price = 400_000,
 		Rebirths = 1,
 		Color = Color3.fromRGB(180, 100, 255),
 		Weights = { Common = 48, Uncommon = 30, Rare = 15, Epic = 6, Legendary = 1, Mythic = 0.3 },
@@ -390,7 +406,7 @@ Config.Packs = {
 	{
 		Id = "Lava",
 		Name = "Lava-Kiste",
-		Price = 5_000_000,
+		Price = 20_000_000,
 		Rebirths = 2,
 		Color = Color3.fromRGB(255, 95, 35),
 		Weights = { Common = 48, Uncommon = 30, Rare = 15, Epic = 6, Legendary = 1, Mythic = 0.3 },
@@ -398,7 +414,7 @@ Config.Packs = {
 	{
 		Id = "Eis",
 		Name = "Eis-Kiste",
-		Price = 100_000_000,
+		Price = 600_000_000,
 		Rebirths = 3,
 		Color = Color3.fromRGB(130, 215, 255),
 		Weights = { Common = 48, Uncommon = 30, Rare = 15, Epic = 6, Legendary = 1, Mythic = 0.3 },
@@ -406,7 +422,7 @@ Config.Packs = {
 	{
 		Id = "Galaxie",
 		Name = "Galaxie-Kiste",
-		Price = 2_000_000_000,
+		Price = 15_000_000_000,
 		Rebirths = 4,
 		Color = Color3.fromRGB(85, 95, 255),
 		Weights = { Common = 48, Uncommon = 30, Rare = 15, Epic = 6, Legendary = 1, Mythic = 0.3 },
@@ -600,9 +616,11 @@ Config.Click = {
 -- Aufgaben -----------------------------------------------------------------------
 -- Immer 3 Aufgaben aktiv. Geschafft = Geld, und sofort kommt eine neue.
 -- Belohnung = RewardSeconds Sekunden Einkommen x Factor (mindestens MinReward)
+-- Die Hauptbelohnung ist das Token. Das Geld ist ein Bonus: Ist RewardSeconds zu groß,
+-- verdient man mit Aufgaben mehr als mit den Kreaturen, und das Spiel rast.
 Config.Quests = {
 	Active = 3,
-	RewardSeconds = 150,
+	RewardSeconds = 20,
 	MinReward = 300,
 	Types = {
 		-- Players = so viele Spieler müssen auf dem Server sein, damit es die Aufgabe gibt
@@ -650,9 +668,9 @@ Config.Leaderboard = {
 -- Kostet Geld, setzt Geld und Base-Stufe zurück, die besten Kreaturen bleiben.
 -- Dafür: dauerhaft mehr Einkommen und Tokens für den Skill-Baum.
 Config.Rebirth = {
-	-- Kosten der 1., 2., 3. ... Wiedergeburt. Faustregel: etwa 20 Kisten der besten Sorte,
+	-- Kosten der 1., 2., 3. ... Wiedergeburt. Faustregel: etwa 20 bis 30 Kisten der besten Sorte,
 	-- die man gerade kaufen darf. Jede der ersten vier schaltet eine neue Kiste frei.
-	Costs = { 150_000, 4_000_000, 100_000_000, 2_000_000_000, 40_000_000_000 },
+	Costs = { 500_000, 12_000_000, 500_000_000, 15_000_000_000, 300_000_000_000 },
 	CostGrowth = 5, -- danach kostet jede weitere 5x so viel
 	IncomePerRebirth = 0.5, -- +50 % Einkommen pro Wiedergeburt
 	KeepCreatures = 4, -- so viele der besten Kreaturen bleiben
@@ -683,7 +701,7 @@ Config.Events = {
 	MinPause = 180, -- frühestens alle 3 Minuten ein Event
 	MaxPause = 300, -- spätestens alle 5 Minuten
 	Warning = 10, -- so viele Sekunden vorher kommt der Countdown
-	FirstEventAfter = 45, -- das erste Event kommt schon nach X Sekunden (gut zum Testen)
+	FirstEventAfter = 180, -- das erste Event kommt nach X Sekunden (zum Testen kleiner stellen)
 	-- Wie oft welches Event kommt (größere Zahl = öfter)
 	Weights = { Meteor = 35, Goldrausch = 25, Diebesnacht = 20, Klickfieber = 20 },
 
@@ -692,7 +710,7 @@ Config.Events = {
 		GrabTime = 1.5,
 		-- Die Kreatur kommt aus der besten Kiste, die ALLE Spieler auf dem Server schon
 		-- kaufen dürfen (sonst bekämen Neue sofort Monster vom Ende des Spiels).
-		Weights = { Epic = 55, Legendary = 37, Mythic = 8 },
+		Weights = { Epic = 70, Legendary = 26, Mythic = 4 },
 		-- Mutationen beim Meteor sind wahrscheinlicher
 		MutationWeights = { Normal = 55, Gold = 25, Diamant = 14, Regenbogen = 6 },
 		TargetRadius = 12, -- so groß ist der rote Zielkreis, der den Einschlag ankündigt
