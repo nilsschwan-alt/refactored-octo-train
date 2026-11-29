@@ -759,17 +759,29 @@ do
 		if #queue >= 6 then
 			table.remove(queue, 1) -- nicht endlos alte Texte nachreichen
 		end
-		table.insert(queue, { text, color, sound, doFlash })
+		local entry = { text, color, sound, doFlash }
+		if sound == "Quest" or sound == "Achievement" then
+			table.insert(queue, entry)
+		else
+			-- Was der Spieler gerade selbst ausgelöst hat (Wiedergeburt, neue Sterne, Fund),
+			-- kommt vor den wartenden Belohnungen dran
+			local at = 1
+			while queue[at] and queue[at][3] ~= "Quest" and queue[at][3] ~= "Achievement" do
+				at += 1
+			end
+			table.insert(queue, at, entry)
+		end
 		if running then
 			return
 		end
 		running = true
 		while #queue > 0 do
-			local item = table.remove(queue, 1)
-			if item[3] == "Quest" or item[3] == "Achievement" then
+			local head = queue[1]
+			if (head[3] == "Quest" or head[3] == "Achievement") and not head.Waited then
 				-- Belohnungen platzen nicht in eine Kisten-Öffnung: warten, bis die Show vorbei
 				-- ist (während der Show ist die normale Oberfläche ausgeblendet). Höchstens
 				-- 30 Sekunden, und nach "Nochmal" auch die nächste Show abwarten.
+				head.Waited = true
 				task.wait(0.5)
 				local waited = 0
 				while not gui.Enabled and waited < 30 do
@@ -781,8 +793,13 @@ do
 					end
 				end
 			end
-			-- immer genug Abstand zum vorigen Text
-			local gap = lastShown + 1.5 - os.clock()
+			-- erst jetzt herausnehmen: Inzwischen kann sich ein Aktions-Text davorgeschoben haben
+			local item = table.remove(queue, 1)
+			if not item then
+				break
+			end
+			-- immer genug Abstand zum vorigen Text (kürzer, wenn noch mehrere warten)
+			local gap = lastShown + (if #queue >= 2 then 1 else 1.5) - os.clock()
 			if gap > 0 then
 				task.wait(gap)
 			end
