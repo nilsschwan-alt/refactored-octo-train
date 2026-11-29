@@ -888,6 +888,19 @@ local eventBox = label({
 corner(eventBox, 10)
 stroke(eventBox, Color3.fromRGB(255, 220, 60), 2).ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 
+-- Neues Event angekündigt: Ton und die Box ploppt auf
+do
+	local popScale = Instance.new("UIScale")
+	popScale.Parent = eventHolder
+	workspace:GetAttributeChangedSignal("EventPhase"):Connect(function()
+		if workspace:GetAttribute("EventPhase") == "warn" then
+			playSound("Announce")
+			popScale.Scale = 1.35
+			tween(popScale, 0.4, { Scale = 1 }, Enum.EasingStyle.Back)
+		end
+	end)
+end
+
 RunService.RenderStepped:Connect(function()
 	local title = workspace:GetAttribute("EventTitle")
 	local endsAt = workspace:GetAttribute("EventEndsAt")

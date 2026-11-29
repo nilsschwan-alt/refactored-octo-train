@@ -34,6 +34,9 @@ function Welcome.Claim(state)
 	end
 	pending[state] = nil
 	local player = state.Player
+	if player.Parent then
+		remotes.Welcome:FireClient(player, { Claimed = true }) -- Fenster zu (auch beim automatischen Abholen)
+	end
 	if info.Money > 0 then
 		-- zählt nicht für die "Verdiene X $"-Aufgabe (wie die Belohnungen der Aufgaben)
 		Bases.AddMoney(state, info.Money, "quest")

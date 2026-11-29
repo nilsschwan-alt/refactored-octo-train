@@ -57,18 +57,23 @@ return function(ctx)
 	line.Color = GOLD
 	line.Thickness = 3
 
+	local badgeBack = Instance.new("Frame") -- gelber Kreis, die Schrift liegt mit Abstand darin
+	badgeBack.Size = UDim2.fromOffset(58, 58)
+	badgeBack.Position = UDim2.fromOffset(14, 19)
+	badgeBack.BackgroundColor3 = GOLD
+	badgeBack.BorderSizePixel = 0
+	badgeBack.Parent = card
+	corner(badgeBack, 29)
+	stroke(badgeBack, Stil.Outline, 2.5)
 	local badge = label({
-		Size = UDim2.fromOffset(58, 58),
-		Position = UDim2.fromOffset(14, 19),
-		BackgroundTransparency = 0,
-		BackgroundColor3 = GOLD,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromOffset(40, 26),
+		Position = UDim2.fromScale(0.5, 0.5),
 		Font = Enum.Font.FredokaOne,
 		TextColor3 = Stil.Outline,
 		Text = "1/6",
-		Parent = card,
+		Parent = badgeBack,
 	})
-	corner(badge, 29)
-	stroke(badge, Stil.Outline, 2.5).ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	local text = label({
 		Size = UDim2.new(1, -110, 0, 50),
 		Position = UDim2.fromOffset(86, 10),
