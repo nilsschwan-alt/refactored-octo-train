@@ -29,6 +29,8 @@ local ALL_KINDS = kinds()
 local function describe(quest): string
 	local info = Q.Types[quest.Kind]
 	local text = info.Text:gsub("{n}", Config.FormatNumber(quest.Goal))
+	-- Einzahl und Mehrzahl: "Kreatur(en)" wird zu "Kreatur" oder "Kreaturen"
+	text = text:gsub("%((%a+)%)", if quest.Goal == 1 then "" else "%1")
 	return text
 end
 
