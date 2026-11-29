@@ -237,6 +237,9 @@ return function(ctx)
 
 	local function setVolume(v: number)
 		v = math.clamp(math.round(v * 20) / 20, 0, 1) -- in 5-%-Schritten
+		if v <= 0 then
+			v = 0 -- links über den Anfang gezogen gäbe sonst "-0 %"
+		end
 		lastTouch = os.clock()
 		if v == volume then
 			return
