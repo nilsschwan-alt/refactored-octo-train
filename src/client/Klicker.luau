@@ -228,8 +228,11 @@ return function(ctx)
 		local scale = Instance.new("UIScale")
 		scale.Parent = hint
 		while hint do
-			-- nicht über offenen Fenstern liegen
+			-- nicht über offenen Fenstern liegen, und nicht doppelt zur Einführung (die sagt dasselbe)
+			local tutorial = player.PlayerGui:FindFirstChild("Einfuehrung")
+			local tutorialStep = if tutorial then tutorial:GetAttribute("Schritt") else nil
 			hint.Visible = not (ctx.WindowOpen and ctx.WindowOpen())
+				and not (type(tutorialStep) == "number" and tutorialStep > 0)
 			tween(scale, 0.5, { Scale = 1.08 })
 			task.wait(0.5)
 			tween(scale, 0.5, { Scale = 1 })

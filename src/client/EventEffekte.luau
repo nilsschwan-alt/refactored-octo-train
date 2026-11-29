@@ -215,7 +215,10 @@ return function(ctx)
 		local camera = workspace.CurrentCamera
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if typeof(target) ~= "Vector3" or not camera or not root or not root:IsA("BasePart") or (ctx.Busy and ctx.Busy()) then
+		-- solange ein Fenster offen ist, kein Pfeil (er läge sonst halb über dem Fenster)
+		local spielUI = player.PlayerGui:FindFirstChild("SpielUI")
+		local windowOpen = spielUI ~= nil and spielUI:GetAttribute("FensterOffen") == true
+		if typeof(target) ~= "Vector3" or not camera or not root or not root:IsA("BasePart") or (ctx.Busy and ctx.Busy()) or windowOpen then
 			pointer.Visible = false
 			return
 		end

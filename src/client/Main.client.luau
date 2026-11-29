@@ -3733,16 +3733,17 @@ Remotes.Quests.OnClientEvent:Connect(function(list, tokenIn: number?)
 			frame.LayoutOrder = i
 			frame.Parent = questBox
 			corner(frame, 8)
+			-- Aufgabe links, Belohnung rechts, mit Luft dazwischen
 			local text = label({
-				Size = UDim2.new(0.7, -6, 0, 22),
+				Size = UDim2.new(0.66, -14, 0, 22),
 				Position = UDim2.fromOffset(6, 3),
 				TextXAlignment = Enum.TextXAlignment.Left,
 				Text = "",
 				Parent = frame,
 			})
 			local reward = label({
-				Size = UDim2.new(0.3, -6, 0, 22),
-				Position = UDim2.new(0.7, 0, 0, 3),
+				Size = UDim2.new(0.34, -6, 0, 22),
+				Position = UDim2.new(0.66, 0, 0, 3),
 				TextXAlignment = Enum.TextXAlignment.Right,
 				TextColor3 = Color3.fromRGB(255, 220, 60),
 				Text = "",

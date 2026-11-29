@@ -128,7 +128,7 @@ return function(ctx)
 	end
 
 	-- Klappe neben der Leiste, auf Höhe des Knopfs
-	local popup, line = Stil.Panel(holder.Parent, UDim2.fromOffset(272, 60), UDim2.new(), Stil.Back)
+	local popup, line = Stil.Panel(holder.Parent, UDim2.fromOffset(284, 60), UDim2.new(), Stil.Back)
 	popup.AnchorPoint = Vector2.new(0, 0.5)
 	popup.Position = UDim2.fromOffset(146, holder.Position.Y.Offset)
 	popup.Visible = false
@@ -154,7 +154,7 @@ return function(ctx)
 	})
 
 	-- Schiene mit Füllung und Knubbel
-	local TRACK_W = 150
+	local TRACK_W = 136 -- der Knubbel ragt 13 px über das Ende, dahinter kommt erst die Prozent-Zahl
 	local track = Instance.new("Frame")
 	track.AnchorPoint = Vector2.new(0, 0.5)
 	track.Size = UDim2.fromOffset(TRACK_W, 14)
@@ -188,8 +188,8 @@ return function(ctx)
 	-- Prozent rechts
 	local percent = label({
 		AnchorPoint = Vector2.new(1, 0.5),
-		Size = UDim2.fromOffset(52, 28),
-		Position = UDim2.new(1, -8, 0.5, 0),
+		Size = UDim2.fromOffset(58, 28),
+		Position = UDim2.new(1, -10, 0.5, 0),
 		Font = Enum.Font.FredokaOne,
 		ZIndex = 7,
 		Text = "",

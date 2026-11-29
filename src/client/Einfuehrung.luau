@@ -164,6 +164,7 @@ return function(ctx)
 	Remotes.Tutorial.OnClientEvent:Connect(function(newIndex: number, newHave: number?, newGoal: number?)
 		local before = index
 		index, have, goal = newIndex, newHave or 0, newGoal or 0
+		screen:SetAttribute("Schritt", index) -- 0 = keine Einführung (der Klick-Hinweis schaut darauf)
 		if index == 0 then
 			holder.Visible = false
 			if before > 0 then
