@@ -4,7 +4,7 @@
 local Config = {}
 
 Config.GameName = "Kreaturen-Klau"
-Config.Version = "0.19.0"
+Config.Version = "0.20.0"
 
 -- Geld & Speichern ---------------------------------------------------------
 Config.StartMoney = 300 -- reicht für die erste Holz-Kiste
@@ -836,6 +836,43 @@ Config.SoundSamples = {
 	StingWin = "rbxassetid://1840076509", -- Orchester-Tusch, 2,25 s
 	StingBrute = "rbxassetid://1837950656", -- großer Tusch, 6,5 s
 	StingPower = "rbxassetid://1841824473", -- größter Tusch, 5,1 s
+	-- v0.20.0: neue Grund-Geräusche (Roblox, ProSoundEffects, APM), in Studio ausgemessen,
+	-- alle ohne Vorlauf (Einsatz unter 0,05 s)
+	SoftClick = "rbxassetid://16480568821", -- voller, satter Knopf-Klick, 0,69 s
+	TinyPress = "rbxassetid://16480550292", -- winziger Knopf-Druck, 0,18 s (fürs Geld-Klicken)
+	Hover = "rbxassetid://17208343514", -- ganz kurzes leises Tick, 0,07 s
+	Cash = "rbxassetid://9113728756", -- Kasse, 1,08 s
+	Coins = "rbxassetid://127645268874265", -- Münzen, 1,66 s
+	Notify = "rbxassetid://17208361335", -- Benachrichtigung, 1,52 s
+	Bubble = "rbxassetid://17208204604", -- kleines Blubb, 0,55 s
+	Victory = "rbxasset://sounds/victory.wav", -- kurzer Sieg-Sound, 1,21 s
+	Alarm = "rbxassetid://9113085764", -- Alarm-Summer, 1,04 s
+	Whoosh = "rbxassetid://15675012262", -- kurzes Zischen, 0,35 s
+	PowerUp = "rbxassetid://94467136212002", -- kräftiges Power-Up, 2,75 s
+}
+
+-- Musik ------------------------------------------------------------------------------------
+-- Hintergrundmusik als Schleife: eine für die Insel, eine pro Welt (gleiche Id wie in
+-- Config.Worlds) und eigene für die Events. Fehlt eine Id (leer), läuft einfach die Insel-Musik.
+-- Volume = Lautstärke dieses Stücks (gleicht laute und leise Stücke aus).
+-- Nur Musik von Roblox, APM oder Monstercat aus dem Creator Store nehmen, die ist in jedem
+-- Spiel erlaubt. Spieler können die Musik mit dem Knopf "Musik" ausschalten.
+Config.Music = {
+	Volume = 0.5, -- Gesamtlautstärke der Musik (Effekte sind davon nicht betroffen)
+	FadeTime = 1.5, -- so lange dauert das Überblenden zwischen zwei Stücken
+	ShowVolume = 0.25, -- während der Kisten-Show wird die Musik so viel leiser (Anteil)
+	Tracks = {
+		-- Alle von APM (Creator Store), Lautstärken so, dass alle etwa gleich laut klingen
+		Insel = { Id = "rbxassetid://1842627030", Volume = 0.75 }, -- Funky Beats
+		Kristall = { Id = "rbxassetid://1840201434", Volume = 1 }, -- Crystal Forest
+		Lava = { Id = "rbxassetid://1841280975", Volume = 0.5 }, -- The Tribal Drums
+		Eis = { Id = "rbxassetid://9043846153", Volume = 0.95 }, -- Glacier Flight
+		Galaxie = { Id = "rbxassetid://9046476113", Volume = 0.4 }, -- Cyber Space
+		Goldrausch = { Id = "rbxassetid://1839930942", Volume = 0.47, Restart = true }, -- Gold Rushing
+		Diebesnacht = { Id = "rbxassetid://1838582346", Volume = 1, Restart = true }, -- Mysterious Spies
+		Klickfieber = { Id = "rbxassetid://9048375035", Volume = 0.93, Restart = true }, -- All Dropping 8 Bit Beats
+		Meteor = { Id = "rbxassetid://1842949232", Volume = 0.75, Restart = true }, -- High Octane
+	},
 }
 
 -- Nach so vielen Sekunden ist der Riser am lautesten. Die Pack-Öffnung startet ihn so,
@@ -847,11 +884,11 @@ Config.RiserPeak = 2.07
 -- die lange nachklingen).
 -- Tonhöhe 1 = normal, 2 = eine Oktave höher, 1.26 / 1.5 = Terz / Quinte (klingt nach Fanfare)
 Config.Sounds = {
-	Click = { { "Click", 1, 0.5, 0 } },
+	Click = { { "SoftClick", 1, 0.45, 0 } },
 	Tick = { { "Tick", 1, 0.35, 0 } },
-	Collect = { { "Ping", 1.5, 0.45, 0 }, { "Ping", 2, 0.35, 0.07 } },
-	Coin = { { "Ping", 2.2, 0.25, 0 } },
-	Reveal = { { "Ping", 1, 0.5, 0 }, { "Ping", 1.26, 0.5, 0.09 }, { "Ping", 1.5, 0.6, 0.18 } },
+	Collect = { { "Cash", 1, 0.6, 0 }, { "Coins", 1.1, 0.35, 0.05, 0.9 } }, -- Geld kommt rein
+	Coin = { { "Coins", 1.15, 0.35, 0, 0.6 } },
+	Reveal = { { "Notify", 1, 0.55, 0 }, { "Bell", 1.5, 0.45, 0.05, 1.2 } },
 	-- Pack-Öffnung: ein Eintrag pro Moment der Animation -------------------------
 	PackDrop = { { "WoodWhoosh", 0.7, 1, 0 } }, -- Pack fällt
 	PackSlam = { { "Boom", 1, 0.8, 0, 1.2 }, { "Thud", 0.9, 0.7, 0 } }, -- Pack schlägt auf
@@ -871,24 +908,18 @@ Config.Sounds = {
 	Epic = { { "StingWin", 1, 0.8, 0 } },
 	Legendary = { { "StingBrute", 1, 0.9, 0, 3.5 }, { "Boom", 1, 0.5, 0, 1.5 } },
 	Mythic = { { "StingPower", 1, 1, 0 }, { "Boom", 0.8, 0.7, 0, 2 } },
-	Upgrade = {
-		{ "Swoosh", 0.8, 0.6, 0 },
-		{ "Ping", 0.75, 0.6, 0.05 },
-		{ "Ping", 1, 0.6, 0.15 },
-		{ "Ping", 1.26, 0.6, 0.25 },
-		{ "Ping", 1.5, 0.8, 0.35 },
-	},
-	Announce = { { "Ping", 1.5, 0.4, 0 }, { "Ping", 2, 0.4, 0.12 } },
+	Upgrade = { { "PowerUp", 1, 0.6, 0 }, { "Cash", 1, 0.45, 0.1 } }, -- Base ausgebaut
+	Announce = { { "Notify", 1, 0.5, 0 } },
 	-- Verschmelzen: Zischen beim Zusammenfliegen, dann der Schlag, wenn die neue Kreatur erscheint
 	Merge = { { "ZoomUp", 1, 0.9, 0 }, { "Anvil", 1.2, 1.1, 0.38 }, { "Bell", 1.5, 0.9, 0.38, 1.4 } },
 	Achievement = { { "StingWin", 1.15, 0.8, 0 }, { "Bell", 1.8, 0.7, 0.12, 1.2 }, { "Ping", 2.4, 0.5, 0.3 } }, -- Erfolg geschafft
 	MergeBig = { { "ZoomUp", 0.9, 1, 0 }, { "Smash", 1, 0.6, 0.38, 1.8 }, { "StingWin", 1, 0.8, 0.42 } }, -- ab 3 Sternen
-	ClickTick = { { "Click", 1.5, 0.22, 0 }, { "Ping", 2.4, 0.1, 0 } }, -- jeder Klick (wird mit der Combo höher)
+	ClickTick = { { "TinyPress", 1, 0.3, 0 }, { "Hover", 1.3, 0.8, 0 } }, -- jeder Klick (wird mit der Combo höher)
 	Crit = { { "Punch", 1.4, 0.5, 0, 0.6 }, { "Ping", 2, 0.4, 0.03 }, { "Ping", 2.6, 0.3, 0.09 } }, -- Volltreffer
 	ComboUp = { { "MetalRing", 1, 0.5, 0, 0.7 }, { "Ping", 1.5, 0.4, 0.05 } }, -- nächste Combo-Stufe (wird höher)
 	Travel = { { "ZoomUp", 1.2, 0.8, 0 }, { "Bell", 2, 0.5, 0.25, 1 } }, -- durchs Portal
 	Skill = { { "MetalRing", 1.3, 0.6, 0, 0.9 }, { "Ping", 1.5, 0.5, 0.05 }, { "Ping", 2, 0.5, 0.14 } }, -- Fähigkeit gelernt
-	Stolen = { { "Oof", 0.85, 0.8, 0 }, { "Swoosh", 0.5, 0.6, 0 }, { "Ping", 0.5, 0.5, 0.15 } },
+	Stolen = { { "Alarm", 1, 0.5, 0, 0.9 }, { "Oof", 0.85, 0.6, 0.05 } }, -- du wirst beklaut
 	Hit = { { "Swoosh", 1.6, 0.7, 0 }, { "Ping", 0.6, 0.6, 0.03 } },
 	-- Events
 	MeteorImpact = { { "Punch", 0.8, 1, 0, 1.6 }, { "Boom", 1, 0.9, 0, 1.4 }, { "Thud", 0.7, 0.8, 0 } }, -- Einschlag
@@ -897,20 +928,12 @@ Config.Sounds = {
 	ShadowNear = { { "Swoosh", 0.45, 0.7, 0 }, { "Ping", 0.4, 0.5, 0.1 } }, -- ein Schatten-Dieb ist an deiner Base
 	FeverStart = { { "Riser", 1.4, 0.5, 0, 1.4 }, { "StingStabs", 1.2, 0.7, 0.2, 1.6 } }, -- Klick-Fieber geht los
 	EventEnd = { { "Bell", 1, 0.7, 0, 1.2 }, { "Ping", 1.5, 0.5, 0.05 }, { "Ping", 2, 0.5, 0.15 } }, -- Bilanz am Ende
-	Swoosh = { { "Swoosh", 1, 0.6, 0 } },
-	Pop = { { "Click", 1.6, 0.25, 0 }, { "Ping", 2.6, 0.12, 0 } },
-	Quest = { { "Ping", 1.5, 0.5, 0 }, { "Ping", 2, 0.5, 0.1 }, { "Ping", 3, 0.6, 0.2 } },
-	Card = { { "Swoosh", 1.8, 0.35, 0 }, { "Click", 1.2, 0.3, 0 } },
-	Rebirth = {
-		{ "Swoosh", 0.5, 0.8, 0 },
-		{ "Ping", 0.5, 0.6, 0.1 },
-		{ "Ping", 0.75, 0.6, 0.25 },
-		{ "Ping", 1, 0.7, 0.4 },
-		{ "Ping", 1.5, 0.8, 0.55 },
-		{ "Ping", 2, 0.9, 0.7 },
-		{ "Ping", 3, 1, 0.85 },
-		{ "Swoosh", 1.5, 0.7, 0.85 },
-	},
+	Swoosh = { { "Whoosh", 1, 0.6, 0 } },
+	Pop = { { "Bubble", 1.1, 0.6, 0 } },
+	Quest = { { "Victory", 1, 0.55, 0 }, { "Coins", 1.1, 0.35, 0.05, 0.9 } }, -- Aufgabe geschafft
+	Card = { { "Whoosh", 1.3, 0.45, 0 }, { "SoftClick", 1.2, 0.3, 0 } },
+	-- Wiedergeburt: Zischen, Power-Up und der größte Tusch
+	Rebirth = { { "Whoosh", 0.6, 0.7, 0 }, { "PowerUp", 0.85, 0.7, 0.05 }, { "StingPower", 1, 0.8, 0.45, 3 } },
 }
 
 -- Normale Laufgeschwindigkeit

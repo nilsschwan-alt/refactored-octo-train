@@ -198,6 +198,16 @@ return function(ctx)
 
 	-- Fenster mit den Daten vom Server aufbauen und zeigen
 	local function open(info)
+		-- Der Server hat schon abgeholt (Knopf, automatisch nach 2 Minuten): Fenster zu
+		if info.Claimed then
+			claimed = true
+			if panel.Visible then
+				task.delay(0.45, function()
+					panel.Visible = false
+				end)
+			end
+			return
+		end
 		content:ClearAllChildren()
 		table.clear(pulsing)
 		if title then

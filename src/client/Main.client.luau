@@ -249,7 +249,7 @@ hud.Name = "LinkeLeiste"
 hud.BackgroundTransparency = 1
 local HUD_TOUCH = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 local HUD_KEY_HINTS = false -- true = kleiner Tasten-Buchstabe oben links an jedem Knopf (nur am PC)
-local HUD_ROWS = 3 -- so viele Reihen mit je zwei Knöpfen (für neue Knöpfe einfach erhöhen)
+local HUD_ROWS = 4 -- so viele Reihen mit je zwei Knöpfen (für neue Knöpfe einfach erhöhen)
 do
 	local hudGui = Instance.new("ScreenGui")
 	hudGui.Name = "SpielLeiste"
@@ -887,6 +887,19 @@ local eventBox = label({
 })
 corner(eventBox, 10)
 stroke(eventBox, Color3.fromRGB(255, 220, 60), 2).ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+-- Neues Event angekündigt: Ton und die Box ploppt auf
+do
+	local popScale = Instance.new("UIScale")
+	popScale.Parent = eventHolder
+	workspace:GetAttributeChangedSignal("EventPhase"):Connect(function()
+		if workspace:GetAttribute("EventPhase") == "warn" then
+			playSound("Announce")
+			popScale.Scale = 1.35
+			tween(popScale, 0.4, { Scale = 1 }, Enum.EasingStyle.Back)
+		end
+	end)
+end
 
 RunService.RenderStepped:Connect(function()
 	local title = workspace:GetAttribute("EventTitle")
@@ -2237,7 +2250,9 @@ local function setupShow(show)
 		StarterGui:SetCore("TopbarEnabled", false)
 	end)
 	pcall(function()
-		for _, kind in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.Chat, Enum.CoreGuiType.EmotesMenu } do
+		-- Die Spielerliste nicht anfassen: Wird sie wieder eingeschaltet, klappt Roblox sie auf
+		-- (ohne Leiste oben ist sie während der Show ohnehin weg)
+		for _, kind in { Enum.CoreGuiType.Backpack, Enum.CoreGuiType.Chat, Enum.CoreGuiType.EmotesMenu } do
 			show.CoreGui[kind] = StarterGui:GetCoreGuiEnabled(kind)
 			StarterGui:SetCoreGuiEnabled(kind, false)
 		end
@@ -3862,6 +3877,16 @@ local willkommen = require(script.Parent:WaitForChild("Willkommen"))({
 	PlaySound = playSound,
 	StarBurst = starBurst,
 	Confetti = confetti,
+	Busy = function()
+		return opening
+	end,
+})
+
+-- Hintergrundmusik mit Knopf zum Ausschalten (eigene Datei: Musik.luau)
+require(script.Parent:WaitForChild("Musik"))({
+	HudButton = hudButton,
+	PlaySound = playSound,
+	Tween = tween,
 	Busy = function()
 		return opening
 	end,

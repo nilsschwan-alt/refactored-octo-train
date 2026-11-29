@@ -27,12 +27,6 @@ local TITLES = {
 	Diebesnacht = "🌙 DIEBES-NACHT",
 	Klickfieber = "🔥 KLICK-FIEBER",
 }
-local COLORS = {
-	Meteor = Color3.fromRGB(255, 140, 40),
-	Goldrausch = Color3.fromRGB(255, 215, 50),
-	Diebesnacht = Color3.fromRGB(150, 120, 255),
-	Klickfieber = Color3.fromRGB(255, 110, 50),
-}
 local RED = Color3.fromRGB(255, 90, 90)
 local GREEN = Color3.fromRGB(120, 255, 140)
 local BLUE = Color3.fromRGB(120, 200, 255)
@@ -700,7 +694,7 @@ function Events.Run(name: string)
 	-- Alles in einem pcall: Ein Fehler darf die Event-Schleife nicht für immer anhalten
 	local ok, err = pcall(function()
 		local prep = if PREPARE[name] then PREPARE[name]() else nil
-		Bases.Announce(`{TITLES[name]} in {warnTime} Sekunden!`, COLORS[name])
+		-- Die Ankündigung zeigt der Countdown oben in der Mitte (mit Ton), kein zweites Banner
 		setPhase(name, "warn", warnTime)
 		task.wait(warnTime)
 		RUNNERS[name](prep)

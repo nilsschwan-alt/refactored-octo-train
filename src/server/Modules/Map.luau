@@ -788,7 +788,8 @@ function Map.Build()
 		table.insert(gate, arch)
 		-- Schild nur aus der Nähe sichtbar, sonst ist die Map voller "Freie Base"-Schilder
 		-- (ein Stück vor der Wand, sonst steckt es halb im Giebel)
-		local _, signLabels = billboard(arch, UDim2.fromOffset(300, 110), cf:VectorToWorldSpace(Vector3.new(0, 4.5, -3)), 3, 170)
+		local baseSign, signLabels = billboard(arch, UDim2.fromOffset(300, 110), cf:VectorToWorldSpace(Vector3.new(0, 4.5, -3)), 3, 170)
+		baseSign.AlwaysOnTop = true -- sonst verdecken die Türme der Burg das Schild
 
 		-- Laserwand (sichtbar, wenn die Base abgeschlossen ist)
 		local laser = part({
