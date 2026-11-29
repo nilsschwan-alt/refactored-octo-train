@@ -249,7 +249,7 @@ hud.Name = "LinkeLeiste"
 hud.BackgroundTransparency = 1
 local HUD_TOUCH = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 local HUD_KEY_HINTS = false -- true = kleiner Tasten-Buchstabe oben links an jedem Knopf (nur am PC)
-local HUD_ROWS = 3 -- so viele Reihen mit je zwei Knöpfen (für neue Knöpfe einfach erhöhen)
+local HUD_ROWS = 4 -- so viele Reihen mit je zwei Knöpfen (für neue Knöpfe einfach erhöhen)
 do
 	local hudGui = Instance.new("ScreenGui")
 	hudGui.Name = "SpielLeiste"
@@ -3864,6 +3864,16 @@ local willkommen = require(script.Parent:WaitForChild("Willkommen"))({
 	PlaySound = playSound,
 	StarBurst = starBurst,
 	Confetti = confetti,
+	Busy = function()
+		return opening
+	end,
+})
+
+-- Hintergrundmusik mit Knopf zum Ausschalten (eigene Datei: Musik.luau)
+require(script.Parent:WaitForChild("Musik"))({
+	HudButton = hudButton,
+	PlaySound = playSound,
+	Tween = tween,
 	Busy = function()
 		return opening
 	end,

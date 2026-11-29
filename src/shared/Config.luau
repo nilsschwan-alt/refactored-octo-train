@@ -838,6 +838,29 @@ Config.SoundSamples = {
 	StingPower = "rbxassetid://1841824473", -- größter Tusch, 5,1 s
 }
 
+-- Musik ------------------------------------------------------------------------------------
+-- Hintergrundmusik als Schleife: eine für die Insel, eine pro Welt (gleiche Id wie in
+-- Config.Worlds) und eigene für die Events. Fehlt eine Id (leer), läuft einfach die Insel-Musik.
+-- Volume = Lautstärke dieses Stücks (gleicht laute und leise Stücke aus).
+-- Nur Musik von Roblox, APM oder Monstercat aus dem Creator Store nehmen, die ist in jedem
+-- Spiel erlaubt. Spieler können die Musik mit dem Knopf "Musik" ausschalten.
+Config.Music = {
+	Volume = 0.5, -- Gesamtlautstärke der Musik (Effekte sind davon nicht betroffen)
+	FadeTime = 1.5, -- so lange dauert das Überblenden zwischen zwei Stücken
+	ShowVolume = 0.25, -- während der Kisten-Show wird die Musik so viel leiser (Anteil)
+	Tracks = {
+		Insel = { Id = "", Volume = 0.6 },
+		Kristall = { Id = "", Volume = 0.6 },
+		Lava = { Id = "", Volume = 0.6 },
+		Eis = { Id = "", Volume = 0.6 },
+		Galaxie = { Id = "", Volume = 0.6 },
+		Goldrausch = { Id = "", Volume = 0.6, Restart = true },
+		Diebesnacht = { Id = "", Volume = 0.6, Restart = true },
+		Klickfieber = { Id = "", Volume = 0.6, Restart = true },
+		Meteor = { Id = "", Volume = 0.6, Restart = true },
+	},
+}
+
 -- Nach so vielen Sekunden ist der Riser am lautesten. Die Pack-Öffnung startet ihn so,
 -- dass diese Stelle genau auf den Knall fällt.
 Config.RiserPeak = 2.07

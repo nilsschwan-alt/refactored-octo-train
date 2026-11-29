@@ -29,7 +29,7 @@ print(`[Server] {Config.GameName} v{Config.Version} startet ...`)
 -- Remotes (Kommunikation Server <-> Client) ----------------------------------
 local remotes = Instance.new("Folder")
 remotes.Name = "Remotes"
-for _, name in { "Notify", "BigText", "Announce", "MoneyPopup", "OpenPacks", "BuyPack", "PackResult", "Pop", "Quests", "Rebirth", "BuySkill", "Inventory", "InventoryAction", "Achievements", "Travel", "GoHome", "TravelTo", "Click", "Clicked", "EventFx", "Welcome", "Tutorial" } do
+for _, name in { "Notify", "BigText", "Announce", "MoneyPopup", "OpenPacks", "BuyPack", "PackResult", "Pop", "Quests", "Rebirth", "BuySkill", "Inventory", "InventoryAction", "Achievements", "Travel", "GoHome", "TravelTo", "Click", "Clicked", "EventFx", "Welcome", "Tutorial", "Setting" } do
 	local event = Instance.new("RemoteEvent")
 	event.Name = name
 	event.Parent = remotes
@@ -153,6 +153,7 @@ local function onPlayerAdded(player: Player)
 	if not saveable then
 		Bases.Notify(player, "Hinweis: Dein Fortschritt wird gerade nicht gespeichert.", Color3.fromRGB(255, 200, 90))
 	end
+	player:SetAttribute("MusicOff", data.MusicOff == true)
 	player.CharacterAdded:Connect(function(character)
 		onCharacter(player, character)
 	end)
@@ -279,6 +280,15 @@ remotes.InventoryAction.OnServerEvent:Connect(function(player, action, entry, sl
 end)
 Players.PlayerRemoving:Connect(function(player)
 	lastInventory[player] = nil
+end)
+
+-- Einstellungen vom Client (bisher nur: Musik an/aus)
+remotes.Setting.OnServerEvent:Connect(function(player, name, value)
+	local state = Bases.GetState(player)
+	if state and name == "Music" and type(value) == "boolean" then
+		state.Data.MusicOff = not value
+		player:SetAttribute("MusicOff", not value)
+	end
 end)
 
 -- Schleifen ------------------------------------------------------------------

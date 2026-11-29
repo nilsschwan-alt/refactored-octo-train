@@ -56,6 +56,7 @@ function Data.Default()
 		LastSeen = 0, -- os.time() der letzten Speicherung (für das Offline-Geld)
 		PlayTime = 0, -- gespielte Sekunden insgesamt (für das Neulings-Schild)
 		Tutorial = 0, -- erledigte Schritte der Einführung (-1 = fertig oder übersprungen)
+		MusicOff = false, -- Musik ausgeschaltet (Knopf "Musik")
 		Rebirths = 0, -- Wiedergeburten
 		Tokens = 0, -- für den Skill-Baum
 		Skills = {}, -- { Income = 2, Luck = 1, ... } gelernte Stufen im Skill-Baum
@@ -97,6 +98,7 @@ local function sanitize(raw)
 	data.Tokens = math.floor(data.Tokens)
 	data.QuestCount = math.floor(data.QuestCount)
 	data.Streak = math.floor(data.Streak)
+	data.MusicOff = raw.MusicOff == true
 	-- Alte Spielstände kennen die Spielzeit noch nicht: Die sind keine Neulinge mehr
 	if type(raw.PlayTime) ~= "number" then
 		data.PlayTime = Config.Steal.NewbieShield or 0
@@ -279,6 +281,7 @@ local function snapshot(data)
 		LastSeen = os.time(),
 		PlayTime = math.floor(data.PlayTime),
 		Tutorial = data.Tutorial,
+		MusicOff = data.MusicOff == true,
 		Rebirths = data.Rebirths,
 		Tokens = data.Tokens,
 		Skills = table.clone(data.Skills),
